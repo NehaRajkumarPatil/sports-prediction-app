@@ -1,0 +1,25 @@
+coverage/
+backend/certs/
+npm-debug.log*
+
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dependencies and build files
+node_modules/
+dist/
+
+# Logs
+*.log
+
+# Local configuration
+.DS_Store
