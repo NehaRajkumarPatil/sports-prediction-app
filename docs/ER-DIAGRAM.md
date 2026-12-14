@@ -1,3 +1,4 @@
+
 # Sports Prediction Application ER Diagram
 
 This diagram is based on the checked-in [`backend/database/schema.sql`](../backend/database/schema.sql). Column types, keys, indexes, and database compatibility notes are documented in [Database Architecture](./DATABASE.md).
@@ -110,7 +111,7 @@ erDiagram
 
 - Composite foreign keys enforce that both match teams belong to the match's selected sport.
 - A prediction is unique per user/match. The application additionally verifies that the selected team participates in that match.
-- A result is unique per match; the service checks that the winner belongs to the match and has the higher score.
+- A result is unique per match. The service checks that the winner belongs to the match and has the higher score.
 - Transaction rows identify virtual-credit balance changes. A prediction-linked transaction must reference a prediction owned by the same user.
 - Deletions of referenced sports, teams, matches, users, predictions, and ledger owners are restricted. Optional creator/recorder references use `SET NULL`.
 - The checked-in schema defines `CHECK` constraints. A previous read-only TiDB inspection found check enforcement disabled. Verify TiDB configuration before depending on those rules.
