@@ -1,4 +1,3 @@
-
 # Sports Prediction Application ER Diagram
 
 This diagram is based on the checked-in [`backend/database/schema.sql`](../backend/database/schema.sql). Column types, keys, indexes, and database compatibility notes are documented in [Database Architecture](./DATABASE.md).
