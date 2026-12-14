@@ -337,8 +337,7 @@ https://github.com/NehaRajkumarPatil/sports-prediction-app
 B.Tech – Computer Science and Engineering
 
 - 💻 GitHub: [NehaRajkumarPatil](https://github.com/NehaRajkumarPatil)
-- 🔗 LinkedIn: [Neha Rajkumar Patil]([https://linkedin.com/in/neha-rajkumar-patil](https://www.linkedin.com/in/neha-rajkumar-patil-746406305))
-
+- 🔗 LinkedIn: [NehaRajkumarPatil](https://www.linkedin.com/in/neha-rajkumar-patil-746406305/)
 ---
 
 <p align="center">
