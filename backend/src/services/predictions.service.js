@@ -1,3 +1,4 @@
+
 import { env } from '../config/env.js'
 import { pool } from '../config/database.js'
 import {
@@ -8,6 +9,23 @@ import {
 } from '../utils/credits.js'
 import { HttpError } from '../utils/http-error.js'
 import { throwDatabaseConstraintError } from '../utils/database-errors.js'
+
+function getSafePagination(query) {
+  const parsedPage = Number(query.page)
+  const parsedLimit = Number(query.limit)
+
+  const page =
+    Number.isSafeInteger(parsedPage) && parsedPage > 0
+      ? parsedPage
+      : 1
+
+  const limit =
+    Number.isSafeInteger(parsedLimit) && parsedLimit > 0
+      ? Math.min(parsedLimit, 100)
+      : 10
+
+  return { page, limit, offset: (page - 1) * limit }
+}
 
 const predictionColumns = `
   p.id,
@@ -56,13 +74,17 @@ export async function createPrediction(userId, input) {
        FROM matches WHERE id = ? FOR UPDATE`,
       [input.match_id],
     )
+
     const match = matches[0]
+
     if (!match) {
       throw new HttpError(404, 'Match not found')
     }
+
     if (match.status !== 'scheduled' || !match.isUpcoming) {
       throw new HttpError(409, 'Predictions are closed for this match')
     }
+
     if (
       String(match.homeTeamId) !== input.selected_team_id &&
       String(match.awayTeamId) !== input.selected_team_id
@@ -74,6 +96,7 @@ export async function createPrediction(userId, input) {
       'SELECT id FROM predictions WHERE user_id = ? AND match_id = ? LIMIT 1',
       [userId, input.match_id],
     )
+
     if (existing.length > 0) {
       throw new HttpError(409, 'A prediction for this match already exists')
     }
@@ -82,28 +105,33 @@ export async function createPrediction(userId, input) {
       'SELECT virtual_credits AS virtualCredits FROM users WHERE id = ? FOR UPDATE',
       [userId],
     )
+
     if (users.length === 0) {
       throw new HttpError(401, 'Authenticated user no longer exists')
     }
 
     const stakeCents = decimalToCents(input.credits_used)
     const balanceBeforeCents = decimalToCents(users[0].virtualCredits)
+
     if (stakeCents > balanceBeforeCents) {
       throw new HttpError(409, 'Insufficient virtual credits')
     }
 
     const balanceAfterCents = balanceBeforeCents - stakeCents
+
     const [insertResult] = await connection.execute(
       `INSERT INTO predictions (user_id, match_id, selected_team_id, credits_used)
        VALUES (?, ?, ?, ?)`,
       [userId, input.match_id, input.selected_team_id, input.credits_used],
     )
+
     await connection.execute(
       `UPDATE users
        SET virtual_credits = virtual_credits - ?
        WHERE id = ? AND virtual_credits >= ?`,
       [input.credits_used, userId, input.credits_used],
     )
+
     await connection.execute(
       `INSERT INTO credit_transactions
         (user_id, prediction_id, transaction_type, direction, amount,
@@ -119,16 +147,20 @@ export async function createPrediction(userId, input) {
     )
 
     const prediction = await getPredictionRow(connection, insertResult.insertId)
+
     await connection.commit()
     transactionStarted = false
+
     return prediction
   } catch (error) {
     if (transactionStarted) {
       await connection.rollback()
     }
+
     if (error.code === 'ER_DUP_ENTRY') {
       throw new HttpError(409, 'A prediction for this match already exists')
     }
+
     throwDatabaseConstraintError(error, {
       missingReference: 'Match or selected team does not exist',
     })
@@ -140,14 +172,17 @@ export async function createPrediction(userId, input) {
 export async function listUserPredictions(userId, query) {
   const filters = ['p.user_id = ?']
   const values = [userId]
+
   if (query.status !== undefined) {
     filters.push('p.status = ?')
     values.push(query.status)
   }
+
   if (query.match_id !== undefined) {
     filters.push('p.match_id = ?')
     values.push(query.match_id)
   }
+
   return listPredictions(filters, values, query)
 }
 
@@ -157,56 +192,71 @@ export async function getUserPrediction(userId, predictionId) {
      WHERE p.id = ? AND p.user_id = ? LIMIT 1`,
     [predictionId, userId],
   )
+
   if (!rows[0]) {
     throw new HttpError(404, 'Prediction not found')
   }
+
   return rows[0]
 }
 
 export async function listAdminPredictions(query) {
   const filters = []
   const values = []
+
   if (query.status !== undefined) {
     filters.push('p.status = ?')
     values.push(query.status)
   }
+
   if (query.match_id !== undefined) {
     filters.push('p.match_id = ?')
     values.push(query.match_id)
   }
+
   if (query.user_id !== undefined) {
     filters.push('p.user_id = ?')
     values.push(query.user_id)
   }
+
   return listPredictions(filters, values, query, true)
 }
 
 async function listPredictions(filters, values, query, includeUser = false) {
   const where = filters.length > 0 ? `WHERE ${filters.join(' AND ')}` : ''
-  const offset = (query.page - 1) * query.limit
+
+  const { page, limit, offset } = getSafePagination(query)
+
   const [countRows] = await pool.execute(
     `SELECT COUNT(*) AS total ${predictionJoins} ${where}`,
     values,
   )
+
   const userColumns = includeUser
     ? ', u.display_name AS userName, u.email AS userEmail'
     : ''
-  const userJoin = includeUser ? 'INNER JOIN users u ON u.id = p.user_id' : ''
+
+  const userJoin = includeUser
+    ? 'INNER JOIN users u ON u.id = p.user_id'
+    : ''
+
   const [items] = await pool.execute(
     `SELECT ${predictionColumns}${userColumns} ${predictionJoins}
      ${userJoin} ${where}
-     ORDER BY p.created_at DESC, p.id DESC LIMIT ? OFFSET ?`,
-    [...values, query.limit, offset],
+     ORDER BY p.created_at DESC, p.id DESC
+     LIMIT ${limit} OFFSET ${offset}`,
+    values,
   )
+
   const total = Number(countRows[0].total)
 
   return {
     items,
     pagination: {
-      page: query.page,
-      limit: query.limit,
+      page,
+      limit,
       total,
-      totalPages: Math.ceil(total / query.limit),
+      totalPages: Math.ceil(total / limit),
     },
   }
 }
@@ -217,6 +267,7 @@ async function getPredictionRow(connection, id) {
      WHERE p.id = ? LIMIT 1`,
     [id],
   )
+
   return rows[0]
 }
 
@@ -234,13 +285,17 @@ export async function settleMatch(matchId, winningTeamId, scores, adminId) {
        FROM matches WHERE id = ? FOR UPDATE`,
       [matchId],
     )
+
     const match = matches[0]
+
     if (!match) {
       throw new HttpError(404, 'Match not found')
     }
+
     if (match.status === 'cancelled' || match.status === 'postponed') {
       throw new HttpError(409, 'Cannot settle a cancelled or postponed match')
     }
+
     if (!match.hasStarted) {
       throw new HttpError(409, 'A match cannot be settled before its scheduled start')
     }
@@ -249,17 +304,21 @@ export async function settleMatch(matchId, winningTeamId, scores, adminId) {
       'SELECT id FROM results WHERE match_id = ? LIMIT 1',
       [matchId],
     )
+
     if (existingResults.length > 0) {
       throw new HttpError(409, 'This match has already been settled')
     }
 
     const homeTeamId = String(match.homeTeamId)
     const awayTeamId = String(match.awayTeamId)
+
     if (winningTeamId !== homeTeamId && winningTeamId !== awayTeamId) {
       throw new HttpError(422, 'Winning team must participate in this match')
     }
+
     const homeScoreCents = decimalToCents(scores.home_score)
     const awayScoreCents = decimalToCents(scores.away_score)
+
     if (
       homeScoreCents === awayScoreCents ||
       (winningTeamId === homeTeamId && homeScoreCents < awayScoreCents) ||
@@ -294,30 +353,43 @@ export async function settleMatch(matchId, winningTeamId, scores, adminId) {
     const winners = predictions.filter(
       (prediction) => String(prediction.selectedTeamId) === winningTeamId,
     )
+
     const userIds = [...new Set(winners.map((prediction) => String(prediction.userId)))].sort(
-      (left, right) => (BigInt(left) < BigInt(right) ? -1 : BigInt(left) > BigInt(right) ? 1 : 0),
+      (left, right) =>
+        BigInt(left) < BigInt(right) ? -1 : BigInt(left) > BigInt(right) ? 1 : 0,
     )
+
     const lockedUsers = new Map()
+
     for (const userId of userIds) {
       const [users] = await connection.execute(
         'SELECT id, virtual_credits AS virtualCredits FROM users WHERE id = ? FOR UPDATE',
         [userId],
       )
+
       if (users.length === 0) {
         throw new HttpError(409, 'A winning prediction has no associated user')
       }
-      lockedUsers.set(String(users[0].id), decimalToCents(users[0].virtualCredits))
+
+      lockedUsers.set(
+        String(users[0].id),
+        decimalToCents(users[0].virtualCredits),
+      )
     }
 
     let totalPayoutCents = 0n
+
     for (const winner of winners) {
       const userId = String(winner.userId)
       const balanceBeforeCents = lockedUsers.get(userId)
+
       const payoutCents = calculatePayoutCents(
         decimalToCents(winner.creditsUsed),
         env.predictionPayoutMultiplier,
       )
+
       const balanceAfterCents = balanceBeforeCents + payoutCents
+
       if (payoutCents <= 0n || balanceAfterCents > MAX_CREDIT_CENTS) {
         throw new HttpError(409, 'Payout exceeds the supported virtual-credit balance')
       }
@@ -326,6 +398,7 @@ export async function settleMatch(matchId, winningTeamId, scores, adminId) {
         'UPDATE users SET virtual_credits = ? WHERE id = ?',
         [centsToDecimal(balanceAfterCents), userId],
       )
+
       await connection.execute(
         `INSERT INTO credit_transactions
           (user_id, prediction_id, performed_by_user_id, transaction_type, direction,
@@ -340,6 +413,7 @@ export async function settleMatch(matchId, winningTeamId, scores, adminId) {
           centsToDecimal(balanceAfterCents),
         ],
       )
+
       lockedUsers.set(userId, balanceAfterCents)
       totalPayoutCents += payoutCents
     }
@@ -356,6 +430,7 @@ export async function settleMatch(matchId, winningTeamId, scores, adminId) {
        FROM results WHERE id = ?`,
       [resultInsert.insertId],
     )
+
     await connection.commit()
     transactionStarted = false
 
@@ -372,9 +447,11 @@ export async function settleMatch(matchId, winningTeamId, scores, adminId) {
     if (transactionStarted) {
       await connection.rollback()
     }
+
     if (error.code === 'ER_DUP_ENTRY') {
       throw new HttpError(409, 'This match has already been settled')
     }
+
     throwDatabaseConstraintError(error, {
       missingReference: 'Match, winning team, or admin does not exist',
     })

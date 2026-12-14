@@ -1,6 +1,24 @@
+
 import { pool } from '../config/database.js'
 import { HttpError } from '../utils/http-error.js'
 import { throwDatabaseConstraintError } from '../utils/database-errors.js'
+
+function getSafePagination(query) {
+  const parsedPage = Number(query.page)
+  const parsedLimit = Number(query.limit)
+
+  const page =
+    Number.isSafeInteger(parsedPage) && parsedPage > 0
+      ? parsedPage
+      : 1
+
+  const limit =
+    Number.isSafeInteger(parsedLimit) && parsedLimit > 0
+      ? Math.min(parsedLimit, 100)
+      : 10
+
+  return { page, limit, offset: (page - 1) * limit }
+}
 
 const matchColumns = `
   m.id,
@@ -34,21 +52,25 @@ export async function listMatches(query, mode = 'all') {
   } else if (mode === 'completed') {
     filters.push("m.status = 'completed'")
   }
+
   if (query.sportId !== undefined) {
     filters.push('m.sport_id = ?')
     values.push(query.sportId)
   }
+
   if (mode === 'all' && query.status !== undefined) {
     filters.push('m.status = ?')
     values.push(query.status)
   }
 
   const where = filters.length > 0 ? `WHERE ${filters.join(' AND ')}` : ''
-  const offset = (query.page - 1) * query.limit
+  const { page, limit, offset } = getSafePagination(query)
+
   const [countRows] = await pool.execute(
     `SELECT COUNT(*) AS total FROM matches m ${where}`,
     values,
   )
+
   const [matches] = await pool.execute(
     `SELECT ${matchColumns}
      FROM matches m
@@ -58,18 +80,19 @@ export async function listMatches(query, mode = 'all') {
      LEFT JOIN results result ON result.match_id = m.id
      ${where}
      ORDER BY m.scheduled_at ${mode === 'upcoming' ? 'ASC' : 'DESC'}, m.id DESC
-     LIMIT ? OFFSET ?`,
-    [...values, query.limit, offset],
+     LIMIT ${limit} OFFSET ${offset}`,
+    values,
   )
+
   const total = Number(countRows[0].total)
 
   return {
     items: matches,
     pagination: {
-      page: query.page,
-      limit: query.limit,
+      page,
+      limit,
       total,
-      totalPages: Math.ceil(total / query.limit),
+      totalPages: Math.ceil(total / limit),
     },
   }
 }
@@ -85,9 +108,11 @@ export async function getMatch(id) {
      WHERE m.id = ? LIMIT 1`,
     [id],
   )
+
   if (!rows[0]) {
     throw new HttpError(404, 'Match not found')
   }
+
   return rows[0]
 }
 
@@ -109,6 +134,7 @@ export async function createMatch(match, adminId) {
         adminId,
       ],
     )
+
     return getMatch(result.insertId)
   } catch (error) {
     throwDatabaseConstraintError(error, {
@@ -119,6 +145,7 @@ export async function createMatch(match, adminId) {
 
 export async function updateMatch(id, updates) {
   const current = await findMatchForUpdate(id)
+
   if (!current) {
     throw new HttpError(404, 'Match not found')
   }
@@ -126,13 +153,16 @@ export async function updateMatch(id, updates) {
   const sportId = String(updates.sportId ?? current.sportId)
   const homeTeamId = String(updates.homeTeamId ?? current.homeTeamId)
   const awayTeamId = String(updates.awayTeamId ?? current.awayTeamId)
+
   if (homeTeamId === awayTeamId) {
     throw new HttpError(422, 'A team cannot play against itself')
   }
+
   await validateParticipants(sportId, homeTeamId, awayTeamId)
 
   const fields = []
   const values = []
+
   const columnsByField = {
     sportId: ['sport_id', (value) => value],
     homeTeamId: ['home_team_id', (value) => value],
@@ -148,10 +178,15 @@ export async function updateMatch(id, updates) {
       values.push(convert(updates[field]))
     }
   }
+
   values.push(id)
 
   try {
-    await pool.execute(`UPDATE matches SET ${fields.join(', ')} WHERE id = ?`, values)
+    await pool.execute(
+      `UPDATE matches SET ${fields.join(', ')} WHERE id = ?`,
+      values,
+    )
+
     return getMatch(id)
   } catch (error) {
     throwDatabaseConstraintError(error, {
@@ -162,11 +197,16 @@ export async function updateMatch(id, updates) {
 
 export async function updateMatchStatus(id, status) {
   const current = await findMatchForUpdate(id)
+
   if (!current) {
     throw new HttpError(404, 'Match not found')
   }
 
-  await pool.execute('UPDATE matches SET status = ? WHERE id = ?', [status, id])
+  await pool.execute(
+    'UPDATE matches SET status = ? WHERE id = ?',
+    [status, id],
+  )
+
   return getMatch(id)
 }
 
@@ -177,6 +217,7 @@ async function findMatchForUpdate(id) {
      FROM matches WHERE id = ? LIMIT 1`,
     [id],
   )
+
   return rows[0]
 }
 
@@ -189,6 +230,7 @@ async function validateParticipants(sportId, homeTeamId, awayTeamId) {
     'SELECT id FROM teams WHERE sport_id = ? AND id IN (?, ?)',
     [sportId, homeTeamId, awayTeamId],
   )
+
   if (teams.length !== 2) {
     throw new HttpError(422, 'Both teams must belong to the selected sport')
   }
