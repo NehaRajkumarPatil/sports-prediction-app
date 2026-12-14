@@ -1,3 +1,4 @@
+
 # Sports Prediction Application ER Diagram
 
 This diagram is based on the checked-in [`backend/database/schema.sql`](../backend/database/schema.sql). Column types, keys, indexes, and database compatibility notes are documented in [Database Architecture](./DATABASE.md).
@@ -80,7 +81,7 @@ erDiagram
 
     RESULTS {
         bigint_unsigned id PK
-        bigint_unsigned match_id FK_UK
+        bigint_unsigned match_id FK, UK
         bigint_unsigned winning_team_id FK
         decimal home_score
         decimal away_score
