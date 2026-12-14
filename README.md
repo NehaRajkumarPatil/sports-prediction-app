@@ -1,34 +1,36 @@
 # 🏆 Matchday – Sports Prediction Application
 
-\<p align="center">
-&#x20; \<strong>Predict. Compete. Celebrate.\</strong>
-&#x20; \<br/>
-&#x20; A full-stack sports prediction platform powered by virtual credits.
-\</p>
+<p align="center">
+  <strong>Predict. Compete. Celebrate.</strong><br/>
+  A full-stack sports prediction platform powered by virtual credits.
+</p>
 
-\<p align="center">
-&#x20; \<a href="[https://sports-prediction-app-lilac.vercel.app](https://sports-prediction-app-lilac.vercel.app)">🌐 Live Application\</a> •
-&#x20; \<a href="[https://github.com/NehaRajkumarPatil/sports-prediction-app](https://github.com/NehaRajkumarPatil/sports-prediction-app)">💻 GitHub Repository\</a>
-\</p>
+<p align="center">
+  <a href="https://sports-prediction-app-lilac.vercel.app">🌐 Live Application</a> •
+  <a href="https://github.com/NehaRajkumarPatil/sports-prediction-app">💻 GitHub Repository</a>
+</p>
 
-\<p align="center">
-&#x20; ![React]\([https://img.shields.io/badge/React-2026-61DAFB?logo=react&logoColor=black](https://img.shields.io/badge/React-2026-61DAFB?logo=react\&logoColor=black))
-&#x20; ![Vite]\([https://img.shields.io/badge/Vite-Frontend-646CFF?logo=vite&logoColor=white](https://img.shields.io/badge/Vite-Frontend-646CFF?logo=vite\&logoColor=white))
-&#x20; ![Node.js]\([https://img.shields.io/badge/Node.js-Backend-339933?logo=node.js&logoColor=white](https://img.shields.io/badge/Node.js-Backend-339933?logo=node.js\&logoColor=white))
-&#x20; ![Express]\([https://img.shields.io/badge/Express.js-API-000000?logo=express&logoColor=white](https://img.shields.io/badge/Express.js-API-000000?logo=express\&logoColor=white))
-&#x20; ![MySQL]\([https://img.shields.io/badge/MySQL-Compatible-4479A1?logo=mysql&logoColor=white](https://img.shields.io/badge/MySQL-Compatible-4479A1?logo=mysql\&logoColor=white))
-&#x20; ![JWT]\([https://img.shields.io/badge/JWT-Authentication-black?logo=jsonwebtokens](https://img.shields.io/badge/JWT-Authentication-black?logo=jsonwebtokens))
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black" />
+  <img src="https://img.shields.io/badge/Vite-Build%20Tool-646CFF?logo=vite&logoColor=white" />
+  <img src="https://img.shields.io/badge/Node.js-Backend-339933?logo=node.js&logoColor=white" />
+  <img src="https://img.shields.io/badge/Express-REST%20API-000000?logo=express&logoColor=white" />
+  <img src="https://img.shields.io/badge/TiDB-MySQL%20Compatible-4479A1?logo=mysql&logoColor=white" />
+  <img src="https://img.shields.io/badge/JWT-Authentication-black?logo=jsonwebtokens" />
+</p>
 
 ---
 
-## 📌 Overview
+## 📌 Project Overview
 
-**Matchday** is a full-stack Sports Prediction Application that allows users to explore sports, view upcoming matches, predict match outcomes and compete using virtual credits.
+**Matchday** is a full-stack Sports Prediction Application designed to provide an interactive platform where users can explore sports, follow upcoming matches, predict match outcomes and compete using virtual credits.
 
-The platform includes a user dashboard and a comprehensive admin management system for managing users, sports, teams, matches, results and virtual credits.
+The application features two main modules:
 
-The application operates strictly as a **virtual-credit-based simulation**. Credits are non-redeemable and cannot be deposited, withdrawn or exchanged for real money. No real-money wagering or payment processing is supported.
+- 👤 **User Module:** Registration, authentication, dashboard, match exploration, predictions and prediction history.
+- 🛡️ **Admin Module:** User management, sports and team management, match scheduling, result settlement and virtual-credit management.
+
+The platform operates strictly as a **virtual-credit-based simulation**. Credits are non-redeemable and cannot be deposited, withdrawn or exchanged for real money. No real-money wagering or payment processing is supported.
 
 ## ✨ Key Features
 
@@ -37,13 +39,13 @@ The application operates strictly as a **virtual-credit-based simulation**. Cred
 - 🔐 User registration and secure login.
 - 🪪 User profile management.
 - 📊 Personalized user dashboard.
-- 🏏 Browse sports categories.
-- 📅 View upcoming and completed matches.
-- 🏟️ Explore match details and team information.
-- 🎯 Predict match outcomes using virtual credits.
-- 💰 View virtual-credit balance.
-- 📜 Track prediction history.
-- 🏆 View match scores and prediction results.
+- 🏏 Sports category browsing.
+- 📅 Upcoming and completed match listings.
+- 🏟️ Match details and team information.
+- 🎯 Match predictions using virtual credits.
+- 💰 Virtual-credit balance tracking.
+- 📜 Prediction history.
+- 🏆 Match scores and prediction results.
 
 ### 🛡️ Admin Module
 
@@ -55,43 +57,43 @@ The application operates strictly as a **virtual-credit-based simulation**. Cred
 - 🏟️ Team management.
 - 📅 Match creation and scheduling.
 - 📝 Match status management.
-- 🏆 Result declaration and settlement.
+- 🏆 Result declaration and prediction settlement.
 - 📈 Prediction management and reports.
 
-### ⚙️ Technical Features
+### ⚙️ Technical Highlights
 
 - RESTful API architecture.
 - JWT-based authentication and role-based authorization.
-- Password hashing.
-- MySQL-compatible database integration.
+- Secure password hashing.
+- MySQL-compatible relational database.
 - Transaction-based virtual-credit operations.
 - Input validation and centralized error handling.
 - Database migrations and seed scripts.
 - Responsive React interface.
-- Frontend and backend deployment.
+- Cloud deployment and GitHub version control.
 
 ## 🧰 Technology Stack
 
-| Layer             | Technologies                  |
-| ----------------- | ----------------------------- |
-| Frontend          | React.js, Vite, Tailwind CSS  |
-| Backend           | Node.js, Express.js           |
-| Database          | TiDB Cloud (MySQL-compatible) |
-| Authentication    | JSON Web Tokens (JWT), bcrypt |
-| API Communication | Axios, REST APIs              |
-| Deployment        | Vercel, Render                |
-| Version Control   | Git, GitHub                   |
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, Vite, Tailwind CSS |
+| Backend | Node.js, Express.js |
+| Database | TiDB Cloud (MySQL-compatible) |
+| Authentication | JWT, bcrypt |
+| API Communication | Axios, REST APIs |
+| Deployment | Vercel, Render |
+| Version Control | Git, GitHub |
 
 ## 🏗️ System Architecture
 
 ```mermaid
 flowchart TD
-    A[👤 User / Admin] --> B[React + Vite Frontend]
-    B --> C[Axios / REST API]
-    C --> D[Node.js + Express Backend]
-    D --> E[JWT Authentication]
-    D --> F[Business Logic / Services]
-    F --> G[(TiDB Cloud - MySQL)]
+    A["👤 User / Admin"] --> B["React + Vite Frontend"]
+    B --> C["Axios / REST API"]
+    C --> D["Node.js + Express Backend"]
+    D --> E["JWT Authentication & Authorization"]
+    D --> F["Business Logic / Services"]
+    F --> G[("TiDB Cloud - MySQL")]
     G --> F
     F --> D
     D --> C
@@ -100,40 +102,39 @@ flowchart TD
 
 ### 🔄 Application Workflow
 
-1. Users register and log in to the platform.
-2. The frontend communicates with the backend through REST APIs.
-3. The backend authenticates requests using JWT.
-4. Users explore matches and submit predictions using virtual credits.
-5. The backend processes prediction transactions and updates credit balances.
-6. Admins manage sports, teams, matches and users.
-7. Admins declare match results.
-8. The settlement process updates prediction outcomes and virtual-credit payouts.
+1. Users register and authenticate through the application.
+2. The frontend communicates with the backend using REST APIs.
+3. The backend validates requests and authenticates users using JWT.
+4. Users browse sports and upcoming matches.
+5. Users submit predictions using available virtual credits.
+6. The backend processes credit deductions and stores prediction records.
+7. Admins manage users, sports, teams and matches.
+8. Admins declare match results.
+9. The settlement process updates prediction outcomes and virtual-credit payouts.
 
 ## 🗄️ Database Architecture
 
-The application uses a MySQL-compatible relational database hosted on TiDB Cloud.
+The application uses a relational database hosted on **TiDB Cloud**, which is MySQL-compatible.
 
-Core database tables:
+### Core Database Tables
 
-| Table                 | Purpose                                           |
-| --------------------- | ------------------------------------------------- |
-| `users`               | User accounts, authentication and credit balances |
-| `sports`              | Sports categories                                 |
-| `teams`               | Teams associated with sports                      |
-| `matches`             | Match schedules, status and scores                |
-| `predictions`         | User predictions and outcomes                     |
-| `results`             | Match result records                              |
-| `credit_transactions` | Virtual-credit transaction history                |
+| Table | Description |
+|---|---|
+| `users` | User accounts, authentication and credit balances |
+| `sports` | Sports categories |
+| `teams` | Teams associated with sports |
+| `matches` | Match schedules, status and scores |
+| `predictions` | User predictions and outcomes |
+| `results` | Match result records |
+| `credit_transactions` | Virtual-credit transaction history |
 
-Database schema and ER diagram:
-
-📄 See [`docs/ER-DIAGRAM.md`](./docs/ER-DIAGRAM.md).
+📄 **Database Documentation:** [View ER Diagram](./docs/ER-DIAGRAM.md)
 
 ## 🔌 API Documentation
 
-The backend exposes REST APIs for authentication, user management, sports, teams, matches, predictions, results and administration.
+The backend provides REST APIs for authentication, user management, sports, teams, matches, predictions, results and administration.
 
-Detailed API references:
+Explore the API documentation:
 
 - 🔐 [Authentication APIs](./docs/API-AUTH.md)
 - 🏅 [Sports, Teams and Matches APIs](./docs/API-MANAGEMENT.md)
@@ -143,7 +144,7 @@ Detailed API references:
 ## 📁 Project Structure
 
 ```text
-SportsPredictionApp/
+sports-prediction-app/
 │
 ├── backend/
 │   ├── database/
@@ -175,12 +176,15 @@ SportsPredictionApp/
 │   ├── API-ADMIN.md
 │   └── ER-DIAGRAM.md
 │
-└── README.md
+├── PROJECT_REPORT.md
+├── TESTING.md
+├── README.md
+└── .gitignore
 ```
 
 ## 🚀 Getting Started
 
-### Prerequisites
+### 📋 Prerequisites
 
 - Node.js 20 or newer.
 - npm.
@@ -196,13 +200,13 @@ cd sports-prediction-app
 
 ### 2️⃣ Configure the Database
 
-Create the application database and import the schema.
+Create the application database:
 
 ```sql
 CREATE DATABASE sports_prediction_app;
 ```
 
-Apply the schema from:
+Apply the initial database schema:
 
 ```text
 backend/database/schema.sql
@@ -218,7 +222,7 @@ Copy-Item .env.example .env
 npm install
 ```
 
-Configure the required database and authentication environment variables in `.env`.
+Configure the required environment variables in `backend/.env`:
 
 ```env
 DB_HOST=your_database_host
@@ -229,7 +233,9 @@ DB_NAME=sports_prediction_app
 JWT_SECRET=your_secure_random_secret
 ```
 
-Configure the trusted database CA certificate using the project's TLS settings.
+Configure the trusted database CA certificate according to the project's TLS settings.
+
+**Security:** Never commit `.env` files, database passwords or JWT secrets to GitHub.
 
 ### 4️⃣ Start the Backend
 
@@ -249,55 +255,62 @@ npm run dev
 
 Open the application:
 
-🌐 `http://localhost:5173`
+🌐 **http://localhost:5173**
 
-Refer to the deployment and setup documentation for complete configuration instructions.
+Refer to the deployment documentation for complete environment and configuration instructions.
 
 ## 🧪 Testing
 
 The project includes backend tests and frontend quality checks.
 
-**Backend tests**
+### Backend Tests
 
 ```bash
 cd backend
 npm test
 ```
 
-**Frontend linting**
+### Frontend Linting
 
 ```bash
 cd frontend
 npm run lint
 ```
 
-**Frontend production build**
+### Frontend Production Build
 
 ```bash
 cd frontend
 npm run build
 ```
 
-Integration tests should use a dedicated test database, never the production database.
+Integration tests should use a dedicated test database and must never be run against the production database.
+
+📄 Additional information: [Testing Documentation](./TESTING.md)
 
 ## ☁️ Deployment
 
-The application is deployed using:
+The application is deployed using cloud services:
 
-| Component   | Platform   |
-| ----------- | ---------- |
-| Frontend    | Vercel     |
-| Backend API | Render     |
-| Database    | TiDB Cloud |
+| Component | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend API | Render |
+| Database | TiDB Cloud |
 
-🌐 **Live Application:**
-[https://sports-prediction-app-lilac.vercel.app](https://sports-prediction-app-lilac.vercel.app)
+### 🌐 Live Application
 
-🛡️ **Admin Console:**
-[https://sports-prediction-app-lilac.vercel.app/admin](https://sports-prediction-app-lilac.vercel.app/admin)
+**User Application:**  
+https://sports-prediction-app-lilac.vercel.app
 
-💻 **Source Code:**
-[https://github.com/NehaRajkumarPatil/sports-prediction-app](https://github.com/NehaRajkumarPatil/sports-prediction-app)
+**Admin Console:**  
+https://sports-prediction-app-lilac.vercel.app/admin
+
+**Backend Health Check:**  
+https://sports-prediction-api-rs86.onrender.com/api/health
+
+**GitHub Repository:**  
+https://github.com/NehaRajkumarPatil/sports-prediction-app
 
 ## 🔒 Security and Responsible Usage
 
@@ -305,23 +318,22 @@ The application is deployed using:
 - Protected APIs require valid authentication.
 - Role-based authorization restricts administrative operations.
 - Database connections use TLS.
-- Sensitive environment variables are not committed to GitHub.
+- Sensitive environment variables are excluded from version control.
 - Virtual credits are simulation-only and non-redeemable.
 - No deposits, withdrawals, payment processing or real-money wagering are supported.
 
 ## 🔮 Future Enhancements
 
 - 📡 Integration with verified live sports data APIs.
-- 📱 Enhanced mobile experience.
+- 📱 Further improvements to the mobile experience.
 - 📊 Advanced analytics and interactive statistics.
 - 🔔 Match reminders and prediction notifications.
 - 🧠 Historical prediction performance insights.
-- 📈 More detailed admin reporting.
+- 📈 Enhanced administrative reporting.
 
 ## 👩‍💻 Developer
 
-**Neha Rajkumar Patil**
-
+**Neha Rajkumar Patil**  
 B.Tech – Computer Science and Engineering
 
 - 💻 GitHub: [NehaRajkumarPatil](https://github.com/NehaRajkumarPatil)
@@ -329,4 +341,8 @@ B.Tech – Computer Science and Engineering
 
 ---
 
-\<p align="center">   ⭐ If you find this project interesting, consider giving the repository a star!   \<br/>\<br/>   \<strong>🏆 Matchday – Predict. Compete. Celebrate.\</strong> \</p>
+<p align="center">
+  ⭐ If you find this project interesting, consider giving the repository a star!
+  <br/><br/>
+  <strong>🏆 Matchday – Predict. Compete. Celebrate.</strong>
+</p>
