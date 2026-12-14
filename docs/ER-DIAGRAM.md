@@ -1,9 +1,8 @@
 # Sports Prediction Application ER Diagram
 
-This diagram is based on the checked-in
-[`backend/database/schema.sql`](../backend/database/schema.sql). Column types,
-keys, indexes, and database compatibility notes are documented in
-[Database Architecture](./DATABASE.md).
+This diagram is based on the checked-in [`backend/database/schema.sql`](../backend/database/schema.sql). Column types, keys, indexes, and database compatibility notes are documented in [Database Architecture](./DATABASE.md).
+
+## Entity Relationship Diagram
 
 ```mermaid
 erDiagram
@@ -17,6 +16,7 @@ erDiagram
         timestamp created_at
         timestamp updated_at
     }
+
     SPORTS {
         bigint_unsigned id PK
         varchar name UK
@@ -26,6 +26,7 @@ erDiagram
         timestamp created_at
         timestamp updated_at
     }
+
     TEAMS {
         bigint_unsigned id PK
         bigint_unsigned sport_id FK
@@ -37,6 +38,7 @@ erDiagram
         timestamp created_at
         timestamp updated_at
     }
+
     MATCHES {
         bigint_unsigned id PK
         bigint_unsigned sport_id FK
@@ -50,6 +52,7 @@ erDiagram
         timestamp created_at
         timestamp updated_at
     }
+
     PREDICTIONS {
         bigint_unsigned id PK
         bigint_unsigned user_id FK
@@ -60,6 +63,7 @@ erDiagram
         timestamp created_at
         timestamp updated_at
     }
+
     CREDIT_TRANSACTIONS {
         bigint_unsigned id PK
         bigint_unsigned user_id FK
@@ -73,6 +77,7 @@ erDiagram
         varchar reason
         timestamp created_at
     }
+
     RESULTS {
         bigint_unsigned id PK
         bigint_unsigned match_id FK_UK
@@ -84,6 +89,7 @@ erDiagram
         timestamp created_at
         timestamp updated_at
     }
+
     SPORTS ||--o{ TEAMS : has
     SPORTS ||--o{ MATCHES : categorizes
     TEAMS ||--o{ MATCHES : home
@@ -100,22 +106,21 @@ erDiagram
     USERS o|--o{ RESULTS : records
 ```
 
-## Important constraints
+## Important Constraints
 
-- Composite foreign keys enforce that both match teams belong to the match's
-  selected sport.
-- A prediction is unique per user/match. The application additionally verifies
-  the selected team participates in that match.
-- A result is unique per match; the service checks that the winner belongs to
-  the match and has the higher score.
-- Transaction rows identify virtual-credit balance changes; a prediction-linked
-  transaction must reference a prediction owned by the same user.
-- Deletions of referenced sports, teams, matches, users, predictions, and ledger
-  owners are restricted. Optional creator/recorder references use `SET NULL`.
-- The checked-in schema defines `CHECK` constraints. The last read-only TiDB
-  inspection found check enforcement disabled; verify TiDB configuration
-  before depending on those rules.
+- Composite foreign keys enforce that both match teams belong to the match's selected sport.
+- A prediction is unique per user/match. The application additionally verifies that the selected team participates in that match.
+- A result is unique per match; the service checks that the winner belongs to the match and has the higher score.
+- Transaction rows identify virtual-credit balance changes. A prediction-linked transaction must reference a prediction owned by the same user.
+- Deletions of referenced sports, teams, matches, users, predictions, and ledger owners are restricted. Optional creator/recorder references use `SET NULL`.
+- The checked-in schema defines `CHECK` constraints. A previous read-only TiDB inspection found check enforcement disabled. Verify TiDB configuration before depending on those rules.
 
-The diagram represents intended schema structure. The configured TiDB catalog
-was observed empty in a read-only inspection; do not infer that the tables are
-already installed.
+## Database Verification Note
+
+The diagram represents the intended database schema defined in the checked-in SQL file.
+
+A previous inspection using a locally configured TiDB connection returned no visible table rows. However, deployed public API endpoints returned application records during the December 14, 2026 verification.
+
+The earlier local inspection does not establish that the deployed database is empty or that its schema is missing. The deployed database target, schema installation, and constraint enforcement still require direct authorized verification.
+
+Refer to [Database Architecture](./DATABASE.md) and [Deployment Documentation](./DEPLOYMENT.md) for additional details.
